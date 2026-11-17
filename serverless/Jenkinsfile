@@ -1,0 +1,108 @@
+// lab-serverless CI/CD: test -> SonarQube -> Trivy -> package -> (main) deploy each Lambda safely.
+// Infrastructure (roles, triggers, DLQ, alarms, alias) comes from lab-terraform/envs/extension.
+// This pipeline only ships CODE: new version + smoke test + alias switch + automatic rollback.
+
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    timeout(time: 30, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '20'))
+    disableConcurrentBuilds()
+  }
+
+  stages {
+    stage('Init') {
+      steps {
+        script {
+          env.ACCOUNT_ID = sh(script: 'aws sts get-caller-identity --query Account --output text', returnStdout: true).trim()
+          env.GIT_SHA    = env.GIT_COMMIT.take(7)
+          env.NEXUS_HOST = env.NEXUS_URL.replaceAll('https?://', '').replaceAll(':.*', '')
+          env.EXPORTS_BUCKET = "devops-lab-orders-exports-${env.ACCOUNT_ID}"
+        }
+      }
+    }
+
+    stage('Unit tests') {
+      steps {
+        sh '''
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$WORKSPACE:$WORKSPACE" -w "$WORKSPACE" python:3.13-slim sh -c "
+              python -m venv /tmp/venv &&
+              /tmp/venv/bin/pip install -q --index-url $NEXUS_URL/repository/pypi-proxy/simple \
+                --trusted-host $NEXUS_HOST -r requirements-dev.txt &&
+              /tmp/venv/bin/pytest --cov=functions --cov-report=xml --junitxml=test-results.xml"
+        '''
+      }
+      post { always { junit 'test-results.xml' } }
+    }
+
+    stage('SonarQube + quality gate') {
+      steps {
+        withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+          sh '''
+            docker run --rm -e SONAR_HOST_URL="$SONAR_URL" -e SONAR_TOKEN \
+              -v "$WORKSPACE:$WORKSPACE" -w "$WORKSPACE" sonarsource/sonar-scanner-cli \
+              -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+          '''
+        }
+      }
+    }
+
+    stage('Trivy: code and secrets') {
+      steps {
+        sh 'trivy fs --scanners vuln,secret --severity CRITICAL --ignore-unfixed --exit-code 1 .'
+      }
+    }
+
+    stage('Package') {
+      steps {
+        sh '''
+          rm -rf dist && mkdir dist
+          for fn in export_processor lab_scheduler; do
+            (cd "functions/$fn" && zip -q -r "$WORKSPACE/dist/$fn.zip" . -x '__pycache__/*')
+          done
+          ls -l dist
+        '''
+      }
+    }
+
+    stage('Deploy: export-processor') {
+      when { branch 'main' }
+      steps {
+        // Smoke test with a real file in S3 under smoke/ (no S3 trigger there, no email sent)
+        sh '''
+          aws s3 cp --only-show-errors events/sample-export.json "s3://$EXPORTS_BUCKET/smoke/build-$BUILD_NUMBER.json"
+          jq -n --arg b "$EXPORTS_BUCKET" --arg k "smoke/build-$BUILD_NUMBER.json" \
+            '{Records: [{s3: {bucket: {name: $b}, object: {key: $k}}}]}' > smoke-export-event.json
+          bash scripts/deploy.sh devops-lab-export-processor dist/export_processor.zip smoke-export-event.json \
+            '.results[0].status == "summarized" and .results[0].order_count == 4'
+        '''
+      }
+    }
+
+    stage('Deploy: lab-scheduler') {
+      when {
+        allOf {
+          branch 'main'
+          expression { sh(script: 'aws lambda get-function --function-name devops-lab-lab-scheduler >/dev/null 2>&1', returnStatus: true) == 0 }
+        }
+      }
+      steps {
+        sh '''
+          echo '{"action": "status", "dry_run": true}' > smoke-scheduler-event.json
+          bash scripts/deploy.sh devops-lab-lab-scheduler dist/lab_scheduler.zip smoke-scheduler-event.json \
+            '.action == "status" and .dry_run == true'
+        '''
+      }
+    }
+  }
+
+  post {
+    always {
+      archiveArtifacts artifacts: 'dist/*.zip, deployed.txt, out-*.json', allowEmptyArchive: true
+    }
+    cleanup { cleanWs() }
+  }
+}

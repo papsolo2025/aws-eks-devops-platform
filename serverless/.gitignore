@@ -1,0 +1,9 @@
+__pycache__/
+.coverage
+coverage.xml
+test-results.xml
+dist/
+out-*.json
+meta-*.json
+deployed.txt
+smoke-*-event.json
