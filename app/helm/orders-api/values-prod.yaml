@@ -11,4 +11,4 @@ podDisruptionBudget:
 ingress:
   enabled: true
   # Put your IP here (or pass --set ingress.inboundCidrs=...) so only you can reach the app.
-  inboundCidrs: "203.0.113.21/32"
+  inboundCidrs: "203.0.113.20/32"
