@@ -1,6 +1,6 @@
 {{- if .Values.export.enabled }}
 # Dedicated service account: only the export job gets S3 access (EKS Pod Identity association
-# for <namespace>/orders-export is created by lab-terraform/envs/extension). The web pods get none.
+# for <namespace>/orders-export is created by terraform/envs/extension). The web pods get none.
 apiVersion: v1
 kind: ServiceAccount
 metadata:

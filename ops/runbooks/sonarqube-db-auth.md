@@ -1,6 +1,6 @@
 # Runbook: SonarQube down - database authentication
 
-**Alert:** blackbox probe of SonarQube (tools server, port 9000) is failing. Defined in lab-platform/alerts/tools-rules.yaml.
+**Alert:** blackbox probe of SonarQube (tools server, port 9000) is failing. Defined in platform/alerts/tools-rules.yaml.
 
 **Impact:** pipelines fail at the quality-gate stage. Code already deployed is NOT affected.
 
@@ -44,4 +44,4 @@ Then re-run the failed pipeline, confirm the quality gate runs, and that the ale
 - Keep ONE source of truth for `SONAR_DB_PASSWORD` (Ansible Vault or Secrets Manager). Never type it fresh at each run.
 - To rotate the password on purpose: change it in the database first (`\password`), then in the source of truth, then re-run Ansible.
 - Lesson: changing a secret in configuration does not change it in a system that already stored it.
-- History: lab-ops/postmortems/2026-12-10-ci-pipeline-outage.md
+- History: ops/postmortems/2026-12-10-ci-pipeline-outage.md

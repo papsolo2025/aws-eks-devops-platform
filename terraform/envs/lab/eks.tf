@@ -79,7 +79,7 @@ module "eks" {
 
   # Jenkins: least privilege through Kubernetes RBAC, not cluster admin.
   # The access entry only maps the Jenkins IAM role to the Kubernetes group "jenkins-deployers";
-  # lab-platform/manifests/jenkins-rbac.yaml grants that group:
+  # platform/manifests/jenkins-rbac.yaml grants that group:
   #   edit in dev, staging, prod (deploy, exec, restart, secrets) incl. ServiceMonitors
   #   read-only cluster view (nodes, pods, metrics) for health and capacity jobs
   #   services/proxy in monitoring (PromQL queries from ops jobs)

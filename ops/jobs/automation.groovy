@@ -35,7 +35,7 @@ tasks.each { t ->
   pipelineJob("ops/${t.name}") {
     description(t.desc)
     parameters {
-      stringParam('TASK', t.name, 'Script in lab-ops/scripts to run')
+      stringParam('TASK', t.name, 'Script in ops/scripts to run')
       booleanParam('DRY_RUN', t.name == 'replay-dlq', 'Preview only (weekly-patching, replay-dlq)')
     }
     if (t.cron) {

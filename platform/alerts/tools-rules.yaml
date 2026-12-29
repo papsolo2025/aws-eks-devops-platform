@@ -19,7 +19,7 @@ spec:
           annotations:
             summary: "Nexus is not answering on the tools server"
             description: "Blackbox probe of {{ $labels.instance }} has failed for 5 minutes while the tools server is up."
-            runbook_url: "https://github.com/papsolo2025/lab-ops/blob/main/runbooks/nexus-down.md"
+            runbook_url: "https://github.com/papsolo2025/aws-eks-devops-platform/blob/main/ops/runbooks/nexus-down.md"
         - alert: SonarQubeDown
           expr: |
             probe_success{job="blackbox-sonarqube"} == 0
@@ -30,7 +30,7 @@ spec:
           annotations:
             summary: "SonarQube is not UP on the tools server"
             description: "{{ $labels.instance }} has not returned status UP for 5 minutes while the tools server is up."
-            runbook_url: "https://github.com/papsolo2025/lab-ops/blob/main/runbooks/sonarqube-db-auth.md"
+            runbook_url: "https://github.com/papsolo2025/aws-eks-devops-platform/blob/main/ops/runbooks/sonarqube-db-auth.md"
         - alert: BlackboxProbesMissing
           expr: absent(probe_success{job=~"blackbox-.*"})
           for: 10m

@@ -1,5 +1,5 @@
 // lab-serverless CI/CD: test -> SonarQube -> Trivy -> package -> (main) deploy each Lambda safely.
-// Infrastructure (roles, triggers, DLQ, alarms, alias) comes from lab-terraform/envs/extension.
+// Infrastructure (roles, triggers, DLQ, alarms, alias) comes from terraform/envs/extension.
 // This pipeline only ships CODE: new version + smoke test + alias switch + automatic rollback.
 
 pipeline {

@@ -1,5 +1,5 @@
 # lab-serverless
-Lambda functions for the DevOps lab. Infrastructure lives in `lab-terraform/envs/extension`;
+Lambda functions for the DevOps lab. Infrastructure lives in `terraform/envs/extension`;
 this repo ships the code through Jenkins.
 
 | Function | Trigger | Does |

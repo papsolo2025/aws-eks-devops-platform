@@ -1,6 +1,6 @@
 # Runbook: Nexus down
 
-**Alert:** blackbox probe of Nexus (tools server, port 8081) is failing. Defined in lab-platform/alerts/tools-rules.yaml.
+**Alert:** blackbox probe of Nexus (tools server, port 8081) is failing. Defined in platform/alerts/tools-rules.yaml.
 
 **Impact:** every pipeline fails at the unit-test stage, because pip downloads packages through the Nexus PyPI proxy. Helm charts and artifacts in Nexus are unavailable. Production is NOT affected (running pods already have their images).
 
@@ -40,4 +40,4 @@ Then re-run the failed pipeline, confirm it passes the unit-test stage, and that
 - Find out WHY it stopped (Exited 143 means something stopped it).
 - While you're on the box, check SonarQube too (`docker ps` uptime). One outage can hide another: on Dec 10, SonarQube had been crash-looping for 12 hours.
 - Write a short postmortem if builds were blocked; improve this runbook if anything was missing.
-- History: lab-ops/postmortems/2026-12-10-ci-pipeline-outage.md
+- History: ops/postmortems/2026-12-10-ci-pipeline-outage.md

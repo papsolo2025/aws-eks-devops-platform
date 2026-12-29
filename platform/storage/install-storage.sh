@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Day 15: EFS StorageClass + a demo where pods in DIFFERENT Availability Zones share one volume.
-# Run after `terraform apply` in lab-terraform/envs/extension.
+# Run after `terraform apply` in terraform/envs/extension.
 set -euo pipefail
 cd "$(dirname "$0")"
 REGION="${AWS_REGION:-us-west-2}"

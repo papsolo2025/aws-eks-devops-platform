@@ -20,7 +20,7 @@ security:
   globalJobDslSecurityConfiguration:
     useScriptSecurity: false   # lab simplification: lets the seed job run Job DSL from Git without approval
 
-# The seed job reads lab-ops/jobs/*.groovy and creates every pipeline + scheduled automation job.
+# The seed job reads ops/jobs/*.groovy and creates every pipeline + scheduled automation job.
 jobs:
   - script: |
       job('seed-jobs') {

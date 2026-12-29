@@ -1,5 +1,5 @@
 # Least-privilege Kubernetes access for Jenkins.
-# The EKS access entry (lab-terraform/envs/lab/eks.tf) maps the Jenkins IAM role to the group
+# The EKS access entry (terraform/envs/lab/eks.tf) maps the Jenkins IAM role to the group
 # "jenkins-deployers". This file decides what that group may do - nothing more:
 #   1. edit in dev, staging and prod   (helm deploys, exec smoke tests, rollout restarts, DB secrets)
 #   2. read-only view of the cluster   (nodes, pods in all namespaces, metrics) for health/capacity jobs

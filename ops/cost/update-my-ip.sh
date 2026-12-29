@@ -20,13 +20,13 @@
 #   ./update-my-ip.sh --skip-app    # leave the orders-api Ingress alone
 #
 # Settings (environment variables):
-#   LAB_ROOT   default: ~/devops-lab/devops-lab-starter-kit
+#   LAB_ROOT   default: the repository root (found from the script location)
 #   APP_NS     default: prod
 set -euo pipefail
 
-LAB_ROOT="${LAB_ROOT:-$HOME/devops-lab/devops-lab-starter-kit}"
-TF_DIR="$LAB_ROOT/lab-terraform/envs/lab"
-APP_CHART="$LAB_ROOT/lab-app/helm/orders-api"
+LAB_ROOT="${LAB_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+TF_DIR="$LAB_ROOT/terraform/envs/lab"
+APP_CHART="$LAB_ROOT/app/helm/orders-api"
 APP_NS="${APP_NS:-prod}"
 CLUSTER="${CLUSTER:-devops-lab}"
 ASSUME_YES=false

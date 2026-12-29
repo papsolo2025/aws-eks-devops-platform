@@ -6,7 +6,7 @@
 #   ./cost/lab-ready.sh --no-start # lab already running: skip starting, still check everything
 #
 # Settings (environment variables):
-#   LAB_ROOT     default: ~/devops-lab/devops-lab-starter-kit
+#   LAB_ROOT     default: the repository root (found from the script location)
 #   AWS_REGION   default: us-west-2
 #   CLUSTER_NAME default: devops-lab
 set -euo pipefail
@@ -22,7 +22,7 @@ main() {
     esac
   done
 
-  LAB_ROOT="${LAB_ROOT:-$HOME/devops-lab/devops-lab-starter-kit}"
+  LAB_ROOT="${LAB_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
   REGION="${AWS_REGION:-us-west-2}"
   CLUSTER="${CLUSTER_NAME:-devops-lab}"
   export LAB_ROOT AWS_REGION="$REGION" CLUSTER_NAME="$CLUSTER"
@@ -66,7 +66,7 @@ main() {
     say "3/6 Skipping start (--no-start); checking your home IP only"
     my_ip=$(curl -fsS --max-time 10 https://checkip.amazonaws.com | tr -d '[:space:]' || true)
     allowed=$(sed -nE 's/^my_ip_cidr *= *"([^"]+)\/32".*/\1/p' \
-      "$LAB_ROOT/lab-terraform/envs/lab/personal.auto.tfvars" 2>/dev/null || true)
+      "$LAB_ROOT/terraform/envs/lab/personal.auto.tfvars" 2>/dev/null || true)
     if [[ -n "$my_ip" && "$my_ip" != "$allowed" ]]; then
       echo "    Your IP changed: lab allows ${allowed:-<not set>}, you are now $my_ip"
       "$here/update-my-ip.sh" "$my_ip" || warn "update-my-ip.sh stopped - read its message above"

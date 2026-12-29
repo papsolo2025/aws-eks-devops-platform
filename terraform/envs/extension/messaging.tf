@@ -29,7 +29,7 @@ locals {
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   for_each            = local.lambda_alarm_functions
   alarm_name          = "${each.value}-errors"
-  alarm_description   = "Lambda ${each.value} returned errors. Runbook: lab-ops/runbooks/lambda-errors.md"
+  alarm_description   = "Lambda ${each.value} returned errors. Runbook: ops/runbooks/lambda-errors.md"
   namespace           = "AWS/Lambda"
   metric_name         = "Errors"
   dimensions          = { FunctionName = each.value }

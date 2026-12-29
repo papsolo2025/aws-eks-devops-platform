@@ -11,7 +11,7 @@ env:
   CHAOS_ERROR_RATE: "0"
   CHAOS_LATENCY_MS: "0"
 
-# Kubernetes Secret with DB_HOST, DB_NAME, DB_USER, DB_PASSWORD (created by lab-ops/scripts/sync-db-secret.sh)
+# Kubernetes Secret with DB_HOST, DB_NAME, DB_USER, DB_PASSWORD (created by ops/scripts/sync-db-secret.sh)
 dbSecretName: orders-db
 
 service:
@@ -47,7 +47,7 @@ ingress:
   inboundCidrs: ""   # e.g. 203.0.113.10/32 - restrict who can reach the ALB
   path: /
 
-# Daily export of the last 24h of orders to S3 (Day 15). Needs lab-terraform/envs/extension applied.
+# Daily export of the last 24h of orders to S3 (Day 15). Needs terraform/envs/extension applied.
 # The pipeline sets export.bucket automatically.
 export:
   enabled: false
